@@ -1,0 +1,9 @@
+.azure/
+.validation/
+**/bin/
+**/obj/
+local.settings.json
+.azurite/
+.env
+.vs/
+.vscode/

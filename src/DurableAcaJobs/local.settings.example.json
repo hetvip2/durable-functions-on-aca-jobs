@@ -1,0 +1,9 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "ACA_ARM_ENDPOINT": "http://127.0.0.1:7072",
+    "ACA_ARM_USE_LOCAL_CREDENTIAL": "true"
+  }
+}

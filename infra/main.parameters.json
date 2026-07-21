@@ -1,0 +1,9 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": { "value": "${AZURE_LOCATION}" },
+    "acaJobImage": { "value": "${ACA_JOB_IMAGE=mcr.microsoft.com/k8se/quickstart-jobs:latest}" },
+    "callerPrincipalId": { "value": "${CALLER_PRINCIPAL_ID}" }
+  }
+}

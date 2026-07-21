@@ -1,0 +1,11 @@
+name: durable-functions-on-aca-jobs
+metadata:
+  template: durable-functions-on-aca-jobs@0.1.0
+hooks:
+  preprovision:
+    windows:
+      shell: pwsh
+      run: ./infra/scripts/validate.ps1
+    posix:
+      shell: sh
+      run: ./infra/scripts/validate.sh

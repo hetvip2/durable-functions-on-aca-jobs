@@ -98,7 +98,7 @@ The scripts prove one successful execution, exactly five successful fan-out shar
 
 Unit tests cover execution identity, polling, failure states, `401`, `429`/`Retry-After`, permanent errors, redaction, and endpoint selection. The local smoke covers the real Functions and Durable runtime without contacting Azure.
 
-Live Azure validation was **not run**. Deployment, real ACA execution, repeat provisioning, cleanup, clean-clone validation, and three-model review remain required before publication. Current status: **BLOCKED - LIVE VALIDATION REQUIRED**.
+Live Azure validation completed a Durable Functions five-way orchestration with five independently matched `Succeeded` ACA executions. CI, clean-clone validation, dedicated secret scanning, independent review, idempotent provisioning, and cleanup are complete. Status: **LIVE VALIDATED**.
 
 ## Costs, Limits, Troubleshooting
 

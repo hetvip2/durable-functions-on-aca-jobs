@@ -59,10 +59,28 @@ azd up
 Copy `src/AcaJobs.Core` and the functions in `src/DurableAcaJobs/Workflows.cs` into the existing isolated worker solution, register `DefaultAzureCredential` and `AcaJobsClient`, then POST a `WorkflowInput` to one of:
 
 - `/api/aca-jobs/single`
-- `/api/aca-jobs/fanout` (exactly five shards)
+- `/api/aca-jobs/fanout` (1-50 shards; defaults to five)
 - `/api/aca-jobs/failure` (starts one execution, deliberately fails, and suppresses polling/downstream work)
 
 The public input supports target subscription/resource group/job, command, args, non-secret environment or `secretRef`, CPU, memory, and correlation through the durable instance ID. Override environment receives `ACA_CORRELATION_ID`; fan-out also receives `ACA_SHARD`.
+
+## Production Concurrency
+
+POST `fanOut` from 1 through 50 to the native Durable fan-out/fan-in route. Omitting it preserves the five-shard default. For 25 shards:
+
+```powershell
+$body = @{
+  target = @{
+    subscriptionId = '<subscription>'
+    resourceGroup = '<resource-group>'
+    jobName = '<job>'
+  }
+  fanOut = 25
+} | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri 'http://localhost:7071/api/aca-jobs/fanout' -ContentType 'application/json' -Body $body
+```
+
+Run `dotnet test` for deterministic evidence that omitted input normalizes to 5 and `fanOut: 25` remains 25; run `./scripts/local-smoke.ps1` (or `./scripts/local-smoke.sh`) for real five-way Durable runtime evidence. Only five-way has live Functions/Durable and Azure execution proof. The 25- and 50-shard configurations are unmeasured for throughput, latency, task-hub load, ARM throttling, ACA quota behavior, and cost. Validate them against your Function App, storage account, and target region, retaining Durable history plus correlated ACA execution records before setting production concurrency.
 
 ## Durability And Failure
 
@@ -102,7 +120,7 @@ Live Azure validation completed a Durable Functions five-way orchestration with 
 
 ## Costs, Limits, Troubleshooting
 
-The deployed resources can incur ACA execution and Log Analytics ingestion charges. Tune durable concurrency and polling to ARM limits; fan-out is bounded to 100. `403` usually means the caller lacks job-scoped Operator. `404` usually means a target mismatch. `429` is retried within the bounded budget. Capacity errors require an approved alternate region, not weaker settings.
+The deployed resources can incur ACA execution and Log Analytics ingestion charges. Tune durable concurrency and polling to ARM limits; fan-out is bounded to 50. `403` usually means the caller lacks job-scoped Operator. `404` usually means a target mismatch. `429` is retried within the bounded budget. Capacity errors require an approved alternate region, not weaker settings.
 
 ## Cleanup
 

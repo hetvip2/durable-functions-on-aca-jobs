@@ -11,6 +11,31 @@ public sealed record AcaJobOverrides(
     decimal? Cpu = null,
     string? Memory = null);
 
+public sealed record WorkflowInput(
+    AcaJobTarget Target,
+    AcaJobOverrides? Overrides = null,
+    int FanOut = 5,
+    bool FailAfterStart = false)
+{
+    public WorkflowInput ForMode(string mode)
+    {
+        var normalized = mode.ToLowerInvariant() switch
+        {
+            "single" => this with { FanOut = 1, FailAfterStart = false },
+            "fanout" => this with { FailAfterStart = false },
+            "failure" => this with { FanOut = 1, FailAfterStart = true },
+            _ => throw new InvalidOperationException("Mode must be single, fanout, or failure.")
+        };
+
+        if (normalized.FanOut is < 1 or > 50)
+        {
+            throw new InvalidOperationException("FanOut must be between 1 and 50.");
+        }
+
+        return normalized;
+    }
+}
+
 public sealed record AcaStartRequest(
     AcaJobTarget Target,
     string CorrelationId,

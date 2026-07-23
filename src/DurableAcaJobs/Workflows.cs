@@ -7,8 +7,6 @@ using Microsoft.DurableTask.Client;
 
 namespace DurableAcaJobs;
 
-public sealed record WorkflowInput(AcaJobTarget Target, AcaJobOverrides? Overrides = null, int FanOut = 1, bool FailAfterStart = false);
-
 public sealed class Workflows(AcaJobsClient client)
 {
     [Function(nameof(AcaJobOrchestrator))]
@@ -16,9 +14,9 @@ public sealed class Workflows(AcaJobsClient client)
         [OrchestrationTrigger] TaskOrchestrationContext context)
     {
         var input = context.GetInput<WorkflowInput>() ?? throw new InvalidOperationException("Workflow input is required.");
-        if (input.FanOut is < 1 or > 100)
+        if (input.FanOut is < 1 or > 50)
         {
-            throw new InvalidOperationException("FanOut must be between 1 and 100.");
+            throw new InvalidOperationException("FanOut must be between 1 and 50.");
         }
 
         var correlationId = context.InstanceId;
@@ -57,13 +55,7 @@ public sealed class Workflows(AcaJobsClient client)
     {
         var input = await request.ReadFromJsonAsync<WorkflowInput>()
             ?? throw new InvalidOperationException("A JSON WorkflowInput body is required.");
-        input = mode.ToLowerInvariant() switch
-        {
-            "single" => input with { FanOut = 1, FailAfterStart = false },
-            "fanout" => input with { FanOut = 5, FailAfterStart = false },
-            "failure" => input with { FanOut = 1, FailAfterStart = true },
-            _ => throw new InvalidOperationException("Mode must be single, fanout, or failure.")
-        };
+        input = input.ForMode(mode);
         var instanceId = await durableClient.ScheduleNewOrchestrationInstanceAsync(nameof(AcaJobOrchestrator), input);
         return await durableClient.CreateCheckStatusResponseAsync(request, instanceId);
     }
